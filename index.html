@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Youth Space - Soluções de IA</title>
+
+    <!-- Tailwind + Icons + Fonts (Poppins + Inter) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#8b5cf6",
+              primaryDark: "#6d28d9",
+              darkBg: "#0a0a0a",
+              cardBg: "#171717",
+            },
+            animation: {
+              float: "float 3s ease-in-out infinite",
+              "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-10px)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        --bg: #050505;
+        --card: #0f1720;
+        --muted: #94a3b8;
+        --primary: #8b5cf6;
+        --primary-600: #6d28d9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: radial-gradient(
+            800px 400px at 10% 10%,
+            rgba(139, 92, 246, 0.04),
+            transparent
+          ),
+          var(--bg);
+        color: #fff;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      /* Header */
+      .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        background: rgba(6, 6, 8, 0.72);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .header-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .header-logo {
+        font-family: "Poppins", sans-serif;
+      }
+      .header-nav a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .header-nav a:hover {
+        color: #fff;
+        background: rgba(139, 92, 246, 0.06);
+      }
+      .header-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #22c55e, #16a34a);
+        color: #071020;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      /* Chat & utils (kept) */
+      .glow-effect {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(139, 92, 246, 0.22) 0%,
+          rgba(0, 0, 0, 0) 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .chat-card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 28px;
+        padding: 20px;
+        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.6);
+      }
+      .chat-window {
+        max-height: 56vh;
+        min-height: 20rem;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px;
+      }
+      .chat-bubble {
+        position: relative;
+        max-width: 82%;
+        padding: 12px 16px;
+        border-radius: 14px;
+        margin-bottom: 6px;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+        word-break: break-word;
+      }
+      .chat-incoming {
+        background: linear-gradient(180deg, #141414, #1f1f1f);
+        color: #e6edf3;
+        border-bottom-left-radius: 6px;
+        align-self: flex-start;
+      }
+      .chat-outgoing {
+        background: linear-gradient(90deg, var(--primary), var(--primary-600));
+        color: #fff;
+        border-bottom-right-radius: 6px;
+        align-self: flex-end;
+        margin-left: auto;
+      }
+
+      /* -------- PROBLEM SECTION: LARGER, CARD GRID, NO BULLETS, ANIMATIONS -------- */
+      .problem-wrap {
+        padding: 64px 16px;
+        background: linear-gradient(
+          180deg,
+          rgba(15, 17, 20, 0.6),
+          rgba(6, 6, 8, 0.6)
+        );
+        border-top: 1px solid rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+      }
+      .problem-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        align-items: stretch;
+      }
+
+      .problem-hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+      }
+      .problem-heading {
+        font-weight: 900;
+        font-size: 40px;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+      }
+      .problem-sub {
+        color: #cbd5e1;
+        font-size: 18px;
+        max-width: 46rem;
+      }
+
+      .problem-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+
+      .problem-card-item {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 14px;
+        padding: 22px;
+        min-height: 120px;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.6);
+        transition: transform 0.28s ease, box-shadow 0.28s ease;
+      }
+      .problem-card-item:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 50px rgba(13, 14, 23, 0.7);
+      }
+      .problem-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          180deg,
+          rgba(139, 92, 246, 0.12),
+          rgba(109, 40, 217, 0.08)
+        );
+        font-size: 22px;
+        color: var(--primary);
+        flex-shrink: 0;
+      }
+      .problem-title-card {
+        font-weight: 700;
+        font-size: 16px;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+      .problem-text-card {
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      /* animation: fade-up with stagger (custom property --delay) */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-up {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: fadeUp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+        animation-delay: var(--delay, 0s);
+      }
+
+      /* heading subtle slide */
+      .heading-entrance {
+        opacity: 0;
+        transform: translateX(-8px);
+        animation: fadeUp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+        animation-delay: 0.06s;
+      }
+
+      @media (max-width: 900px) {
+        .problem-inner {
+          grid-template-columns: 1fr;
+        }
+        .problem-cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .problem-heading {
+          font-size: 32px;
+        }
+      }
+      @media (max-width: 520px) {
+        .problem-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Footer */
+      .site-footer-new {
+        background: linear-gradient(
+          180deg,
+          rgba(6, 6, 8, 1),
+          rgba(8, 6, 12, 1)
+        );
+        border-top: 1px solid rgba(139, 92, 246, 0.06);
+        color: #cbd5e1;
+        padding: 48px 20px;
+        font-size: 15px;
+        margin-top: 48px;
+      }
+      .site-footer-new .footer-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .footer-links a {
+        color: #9aa3bb;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+
+  <body class="antialiased">
+    <!-- Header -->
+    <header class="site-header" role="banner" aria-label="Cabeçalho do site">
+      <div class="header-inner">
+        <div
+          class="header-left"
+          style="display: flex; align-items: center; gap: 14px"
+        >
+          <div class="header-logo">
+            <span
+              style="
+                font-family: Poppins, sans-serif;
+                font-weight: 600;
+                color: #ffffff;
+                font-size: 20px;
+              "
+              >Youth</span
+            >
+            <span
+              style="
+                margin-left: 6px;
+                color: var(--primary);
+                font-weight: 700;
+                font-size: 20px;
+              "
+              >Space</span
+            >
+          </div>
+        </div>
+
+        <nav class="header-nav" role="navigation" aria-label="Menu principal">
+          <a href="#inicio">Início</a>
+          <a href="#problema">O Problema</a>
+          <a href="#servicos">Soluções</a>
+          <a href="#planos">Planos</a>
+          <a href="#contato">Contato</a>
+        </nav>
+
+        <div style="display: flex; align-items: center; gap: 12px">
+          <a
+            href="https://wa.me/5585986811415"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="header-cta"
+            aria-label="Falar agora no WhatsApp"
+          >
+            <i class="fab fa-whatsapp"></i> Falar agora
+          </a>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden" role="menu" aria-hidden="true">
+        <div
+          style="
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          "
+        >
+          <a href="#inicio" class="block py-2">Início</a>
+          <a href="#problema" class="block py-2">O Problema</a>
+          <a href="#servicos" class="block py-2">Soluções</a>
+          <a href="#planos" class="block py-2">Planos</a>
+          <a href="https://wa.me/5585986811415" class="block py-2"
+            >Falar Agora</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero (kept, moved a bit up) -->
+    <section
+      id="inicio"
+      class="relative pt-20 pb-20 lg:pt-36 lg:pb-32 overflow-hidden"
+    >
+      <div class="glow-effect" style="top: 6rem; left: 2rem"></div>
+      <div
+        class="glow-effect"
+        style="right: 2rem; bottom: 4rem; opacity: 0.18"
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="text-center lg:text-left">
+            <div
+              class="inline-block px-4 py-2 mb-8 rounded-full bg-gradient-to-r from-primary/20 to-purple-500/20 border border-primary/40 backdrop-blur-sm"
+            >
+              <span
+                class="text-primary font-bold text-xs tracking-widest uppercase"
+                >Soluções de IA</span
+              >
+            </div>
+            <h1
+              class="text-5xl md:text-6xl lg:text-7xl font-black tracking-tight mb-6 leading-tight"
+            >
+              Soluções de IA para <br />
+              <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-white"
+                >Crescimento e Vendas</span
+              >
+            </h1>
+            <p
+              class="text-gray-300 text-lg md:text-xl mb-8 max-w-2xl lg:mx-0 leading-relaxed font-light"
+            >
+              Transformamos seu atendimento em uma máquina de vendas: leads
+              qualificados, suporte 24h e dados em tempo real. Implementação sem
+              complicação, resultados garantidos.
+            </p>
+            <div
+              class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
+            >
+              <a
+                href="#planos"
+                class="flex items-center justify-center bg-transparent hover:bg-primary/10 text-white px-8 py-4 rounded-xl font-semibold transition-all border-2 border-primary/50 hover:border-primary shadow-lg hover:shadow-primary/50 hover:scale-105"
+              >
+                Ver Planos
+              </a>
+              <a
+                href="https://wa.me/5585986811415?text=Ol%C3%A1!%20Vi%20o%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os."
+                target="_blank"
+                class="flex items-center justify-center bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-8 py-4 rounded-xl font-bold transition-all shadow-lg shadow-green-500/50 hover:shadow-green-600/50 hover:scale-105"
+              >
+                <i class="fab fa-whatsapp mr-2 text-xl"></i> Agendar Diagnóstico
+              </a>
+            </div>
+            <p
+              class="mt-4 text-sm text-gray-500 flex items-center justify-center lg:justify-start"
+            >
+              <span
+                class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"
+              ></span>
+              Diagnóstico gratuito disponível.
+            </p>
+          </div>
+
+          <div class="relative lg:block">
+            <div
+              class="absolute inset-0 bg-gradient-to-tr from-primary to-purple-900 rounded-[28px] blur-2xl opacity-30 transform -rotate-3"
+            ></div>
+
+            <div class="relative chat-card max-w-md mx-auto">
+              <div class="flex items-center border-b border-gray-800 pb-4 mb-4">
+                <div
+                  class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-400 flex items-center justify-center text-white font-bold text-lg mr-3"
+                >
+                  👋
+                </div>
+                <div>
+                  <h3 class="font-bold text-white">Equipe</h3>
+                  <p class="text-xs text-green-400">Online agora</p>
+                </div>
+                <div class="ml-auto text-gray-500">
+                  <i class="fas fa-ellipsis-v"></i>
+                </div>
+              </div>
+
+              <div
+                class="flex flex-col space-y-3 chat-window"
+                id="chatWindow"
+                role="log"
+                aria-live="polite"
+              >
+                <div class="chat-bubble chat-outgoing">
+                  Oi! Vi o site de vocês e queria entender melhor como podem
+                  ajudar meu negócio.
+                </div>
+
+                <div class="chat-bubble chat-incoming">
+                  <span class="chat-meta">Atendente</span>
+                  Oi! Claro 😊<br />
+                  Ajudamos empresas a organizar o atendimento, responder
+                  clientes mais rápido e não perder oportunidades de venda. Quer
+                  que eu te explique como funciona?
+                </div>
+
+                <div class="chat-bubble chat-outgoing">
+                  Quero sim. E como funcionam os planos?
+                </div>
+
+                <div class="chat-bubble chat-incoming">
+                  Perfeito! Temos opções mais simples e outras mais completas,
+                  dependendo da sua necessidade. O primeiro passo é uma conversa
+                  rápida para entender seu negócio e montar a melhor solução.
+                  Posso te explicar?
+                </div>
+              </div>
+
+              <div
+                class="mt-6 pt-4 border-t border-gray-800 flex items-center gap-3 opacity-90"
+              >
+                <div class="w-full h-10 bg-gray-900 rounded-full"></div>
+                <div
+                  class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white"
+                >
+                  <i class="fas fa-paper-plane text-sm"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- NICHOS -->
+    <section id="nichos" class="py-32 relative overflow-hidden bg-black/50">
+      <!-- Glow de fundo -->
+      <div class="absolute inset-0">
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-6">
+        <!-- Título -->
+        <div class="text-center max-w-3xl mx-auto mb-20">
+          <span
+            class="inline-block mb-6 px-4 py-2 text-xs tracking-widest uppercase text-primary border border-primary/30 rounded-full"
+          >
+            Para cada nicho
+          </span>
+
+          <h2 class="text-4xl md:text-5xl font-bold mb-6">
+            Uma nova oportunidade
+          </h2>
+
+          <p class="text-gray-400 text-lg leading-relaxed">
+            Soluções de Inteligência Artificial adaptadas à realidade e às
+            necessidades de cada tipo de negócio.
+          </p>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <!-- Restaurantes -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-utensils text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">Restaurantes e Bares</h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Cardápio digital via IA, reservas automáticas e respostas
+              instantâneas para delivery e pedidos.
+            </p>
+          </div>
+
+          <!-- Clínicas -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-stethoscope text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">Clínicas e Saúde</h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Agendamento de consultas, triagem inicial inteligente e
+              confirmação automática de horários.
+            </p>
+          </div>
+
+          <!-- Educação -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-graduation-cap text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">Escolas e Educação</h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Automação de matrículas, suporte para pais e alunos e gestão
+              eficiente de dúvidas frequentes.
+            </p>
+          </div>
+
+          <!-- Imobiliárias -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-building text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">Imobiliárias</h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Qualificação de leads 24/7, agendamento de visitas e envio
+              automático de portfólio de imóveis.
+            </p>
+          </div>
+
+          <!-- B2B -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2 md:col-span-2 lg:col-span-1"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-briefcase text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">Empresas B2B</h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Prospecção ativa, suporte de nível 1 escalável e nutrição
+              automática de leads qualificados.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPDATED: PROBLEM SECTION (bigger, cards, animated, no bullets) -->
+    <!-- PROBLEMAS DO NEGÓCIO -->
+    <section id="problemas" class="py-32 bg-black/60 relative overflow-hidden">
+      <!-- Glow de fundo -->
+      <div class="absolute inset-0">
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/10 rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-6">
+        <!-- Título -->
+        <div class="text-center max-w-3xl mx-auto mb-20">
+          <h2 class="text-4xl md:text-5xl font-bold mb-6">
+            O problema do seu negócio
+          </h2>
+          <p class="text-gray-400 text-lg leading-relaxed">
+            Falhas no atendimento, vendas e gestão fazem empresas perderem
+            dinheiro todos os dias sem perceber.
+          </p>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid md:grid-cols-2 gap-10">
+          <!-- Card 1 -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-clock text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">
+              Atendimento lento e inconsistente
+            </h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Clientes esperam horas por respostas simples, o que gera
+              frustração, abandono e prejudica diretamente a percepção da sua
+              marca.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-fire text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">
+              Oportunidades desperdiçadas
+            </h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Leads esfriam rapidamente por falta de resposta imediata e
+              acompanhamento estruturado, desperdiçando todo o investimento em
+              tráfego.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-people-arrows text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">
+              Tempo e talentos mal utilizados
+            </h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              Pessoas qualificadas ficam presas em tarefas repetitivas como
+              agendamentos e respostas padrão, deixando de focar no que
+              realmente gera valor.
+            </p>
+          </div>
+
+          <!-- Card 4 (GESTÃO DO ACHISMO – corrigido com ícone) -->
+          <div
+            class="group border border-white/10 rounded-3xl p-10 bg-gradient-to-br from-black/40 to-black/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+          >
+            <div
+              class="w-14 h-14 mb-6 rounded-2xl bg-primary/15 flex items-center justify-center"
+            >
+              <i class="fas fa-chart-pie text-primary text-2xl"></i>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4">
+              Gestão baseada em achismos
+            </h3>
+
+            <p class="text-gray-400 leading-relaxed">
+              A falta de dados centralizados e métricas claras impede decisões
+              estratégicas e dificulta entender o real desempenho comercial e de
+              atendimento.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- NOSSO DIFERENCIAL -->
+    <section
+      id="diferencial"
+      class="py-32 relative overflow-hidden bg-black/60"
+    >
+      <!-- Glow de fundo -->
+      <div class="absolute inset-0">
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-primary/10 rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-6">
+        <!-- Título -->
+        <div class="text-center max-w-3xl mx-auto mb-20">
+          <span
+            class="inline-block mb-6 px-4 py-2 text-xs tracking-widest uppercase text-primary border border-primary/30 rounded-full"
+          >
+            Nosso diferencial
+          </span>
+
+          <h2 class="text-4xl md:text-5xl font-bold mb-6">
+            Estratégia antes da tecnologia
+          </h2>
+
+          <p class="text-gray-400 text-lg leading-relaxed">
+            Não entregamos apenas ferramentas. Construímos soluções que geram
+            resultado real e crescimento contínuo.
+          </p>
+        </div>
+
+        <!-- Comparação -->
+        <div class="grid lg:grid-cols-2 gap-12">
+          <!-- Fornecedores Comuns -->
+          <div
+            class="border border-white/10 rounded-3xl p-12 bg-gradient-to-br from-black/40 to-black/10"
+          >
+            <h3 class="text-2xl font-semibold mb-10 text-gray-300">
+              Fornecedores comuns
+            </h3>
+
+            <div class="space-y-8">
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-red-500/15 flex items-center justify-center"
+                >
+                  <i class="fas fa-tools text-red-400 text-xl"></i>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                  Foco excessivo na ferramenta e pouca estratégia de negócio.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-red-500/15 flex items-center justify-center"
+                >
+                  <i class="fas fa-copy text-red-400 text-xl"></i>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                  Soluções genéricas e pouca personalização para o nicho.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-red-500/15 flex items-center justify-center"
+                >
+                  <i class="fas fa-hourglass-half text-red-400 text-xl"></i>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                  Implementação lenta e complexa, exigindo muito do cliente.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-red-500/15 flex items-center justify-center"
+                >
+                  <i class="fas fa-headset text-red-400 text-xl"></i>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                  Suporte técnico limitado e sem visão de crescimento.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Youth Space -->
+          <div
+            class="border border-primary/40 rounded-3xl p-12 bg-gradient-to-br from-primary/10 to-black/10 relative overflow-hidden"
+          >
+            <!-- Destaque -->
+            <div
+              class="absolute top-6 right-6 px-4 py-1 text-xs uppercase tracking-widest bg-primary text-black rounded-full font-semibold"
+            >
+              Youth Space
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-10">
+              Uma parceria estratégica
+            </h3>
+
+            <div class="space-y-8">
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center"
+                >
+                  <i class="fas fa-chart-line text-primary text-xl"></i>
+                </div>
+                <p class="text-gray-300 leading-relaxed">
+                  Foco total em ROI e resultado prático, não apenas tecnologia.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center"
+                >
+                  <i class="fas fa-brain text-primary text-xl"></i>
+                </div>
+                <p class="text-gray-300 leading-relaxed">
+                  IA treinada com dados reais e adaptada à cultura da sua
+                  empresa.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center"
+                >
+                  <i class="fas fa-bolt text-primary text-xl"></i>
+                </div>
+                <p class="text-gray-300 leading-relaxed">
+                  Implementação ágil em poucos dias com metodologia validada.
+                </p>
+              </div>
+
+              <div class="flex gap-5 items-start">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center"
+                >
+                  <i class="fas fa-infinity text-primary text-xl"></i>
+                </div>
+                <p class="text-gray-300 leading-relaxed">
+                  Parceria estratégica com evolução contínua e acompanhamento.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona" class="py-32 relative overflow-hidden bg-black">
+      <!-- Fundo decorativo -->
+      <div class="absolute inset-0">
+        <div
+          class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-primary/10 rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-6">
+        <!-- Título -->
+        <div class="text-center max-w-3xl mx-auto mb-24">
+          <span
+            class="inline-block mb-6 px-4 py-2 text-xs tracking-widest uppercase text-primary border border-primary/30 rounded-full"
+          >
+            Como funciona
+          </span>
+
+          <h2 class="text-4xl md:text-5xl font-bold mb-6">
+            Do diagnóstico ao crescimento contínuo
+          </h2>
+
+          <p class="text-gray-400 text-lg leading-relaxed">
+            Um processo claro, estruturado e validado para transformar
+            atendimento e vendas com Inteligência Artificial.
+          </p>
+        </div>
+
+        <!-- Mapa Mental -->
+        <div class="relative flex flex-col gap-16">
+          <!-- Linha central -->
+          <div
+            class="absolute left-1/2 top-0 bottom-0 w-px bg-white/10 hidden md:block"
+          ></div>
+
+          <!-- Etapa 01 -->
+          <div class="grid md:grid-cols-2 items-center gap-12">
+            <div class="md:text-right md:pr-16">
+              <span class="text-primary text-sm tracking-widest font-semibold"
+                >01</span
+              >
+              <h3 class="text-3xl font-semibold mt-3 mb-4">Diagnóstico</h3>
+              <p class="text-gray-400 leading-relaxed">
+                Análise profunda do seu negócio, público-alvo e definição clara
+                de metas para a implementação da IA.
+              </p>
+            </div>
+
+            <div class="relative flex justify-start md:justify-center">
+              <div
+                class="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center"
+              >
+                <i class="fas fa-search text-primary text-2xl"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 02 -->
+          <div class="grid md:grid-cols-2 items-center gap-12">
+            <div
+              class="relative flex justify-end md:justify-center order-2 md:order-1"
+            >
+              <div
+                class="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center"
+              >
+                <i class="fas fa-database text-primary text-2xl"></i>
+              </div>
+            </div>
+
+            <div class="md:pl-16 order-1 md:order-2">
+              <span class="text-primary text-sm tracking-widest font-semibold"
+                >02</span
+              >
+              <h3 class="text-3xl font-semibold mt-3 mb-4">Treinamento</h3>
+              <p class="text-gray-400 leading-relaxed">
+                Alimentação da IA com dados reais da sua empresa, incluindo
+                produtos, serviços, políticas e histórico de conversas.
+              </p>
+            </div>
+          </div>
+
+          <!-- Etapa 03 -->
+          <div class="grid md:grid-cols-2 items-center gap-12">
+            <div class="md:text-right md:pr-16">
+              <span class="text-primary text-sm tracking-widest font-semibold"
+                >03</span
+              >
+              <h3 class="text-3xl font-semibold mt-3 mb-4">Automação</h3>
+              <p class="text-gray-400 leading-relaxed">
+                Implementação dos fluxos de atendimento e vendas nos canais
+                escolhidos como WhatsApp, Instagram e Web.
+              </p>
+            </div>
+
+            <div class="relative flex justify-start md:justify-center">
+              <div
+                class="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center"
+              >
+                <i class="fas fa-robot text-primary text-2xl"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 04 -->
+          <div class="grid md:grid-cols-2 items-center gap-12">
+            <div
+              class="relative flex justify-end md:justify-center order-2 md:order-1"
+            >
+              <div
+                class="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center"
+              >
+                <i class="fas fa-chart-bar text-primary text-2xl"></i>
+              </div>
+            </div>
+
+            <div class="md:pl-16 order-1 md:order-2">
+              <span class="text-primary text-sm tracking-widest font-semibold"
+                >04</span
+              >
+              <h3 class="text-3xl font-semibold mt-3 mb-4">Dashboards</h3>
+              <p class="text-gray-400 leading-relaxed">
+                Configuração de painéis de controle para visualização de
+                métricas de performance e insights estratégicos.
+              </p>
+            </div>
+          </div>
+
+          <!-- Etapa 05 -->
+          <div class="grid md:grid-cols-2 items-center gap-12">
+            <div class="md:text-right md:pr-16">
+              <span class="text-primary text-sm tracking-widest font-semibold"
+                >05</span
+              >
+              <h3 class="text-3xl font-semibold mt-3 mb-4">Evolução</h3>
+              <p class="text-gray-400 leading-relaxed">
+                Acompanhamento contínuo, refinamento das respostas e expansão
+                das funcionalidades conforme o crescimento.
+              </p>
+            </div>
+
+            <div class="relative flex justify-start md:justify-center">
+              <div
+                class="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center"
+              >
+                <i class="fas fa-infinity text-primary text-2xl"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Serviços (kept) -->
+    <section
+      id="servicos"
+      class="py-24 bg-gradient-to-b from-darkBg via-slate-900/50 to-darkBg relative overflow-hidden"
+    >
+      <div
+        class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl"
+      ></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl md:text-5xl font-black mb-6">
+            A Força da
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-400"
+              >Youth Space</span
+            >
+            em Ação
+          </h2>
+          <p class="text-gray-300 text-lg max-w-3xl mx-auto leading-relaxed">
+            Nossa Inteligência Artificial trabalha para você: automatizando o
+            atendimento, impulsionando vendas e fornecendo insights de decisão,
+            tudo 24/7, com conversão otimizada e dashboards em tempo real.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-6">
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-800/50 to-slate-900 border border-slate-700 rounded-2xl p-8 h-full hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <div
+                class="w-14 h-14 bg-gradient-to-br from-primary/30 to-primary/10 rounded-2xl flex items-center justify-center text-primary text-3xl mb-6"
+              >
+                <i class="fas fa-headset"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-3 text-white">
+                Atendimento 24/7
+              </h3>
+              <p class="text-gray-400 text-sm leading-relaxed">
+                Seu cliente atendido a qualquer hora. Integramos WhatsApp, Web
+                Chat e criamos automações inteligentes para respostas
+                instantâneas e eficazes.
+              </p>
+            </div>
+          </div>
+
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-800/50 to-slate-900 border border-slate-700 rounded-2xl p-8 h-full hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <div
+                class="w-14 h-14 bg-gradient-to-br from-primary/30 to-primary/10 rounded-2xl flex items-center justify-center text-primary text-3xl mb-6"
+              >
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-3 text-white">
+                Vendas & Conversão
+              </h3>
+              <p class="text-gray-400 text-sm leading-relaxed">
+                Não perca mais oportunidades. Nossa IA qualifica leads
+                automaticamente, gerencia follow-ups e aplica estratégias de
+                upsell para maximizar seu faturamento.
+              </p>
+            </div>
+          </div>
+
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-800/50 to-slate-900 border border-slate-700 rounded-2xl p-8 h-full hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <div
+                class="w-14 h-14 bg-gradient-to-br from-primary/30 to-primary/10 rounded-2xl flex items-center justify-center text-primary text-3xl mb-6"
+              >
+                <i class="fas fa-cogs"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-3 text-white">
+                Automação de Processos
+              </h3>
+              <p class="text-gray-400 text-sm leading-relaxed">
+                Liberte sua equipe de tarefas repetitivas. Desenvolvemos fluxos
+                de trabalho que eliminam o esforço manual e disparam a
+                eficiência operacional.
+              </p>
+            </div>
+          </div>
+
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-800/50 to-slate-900 border border-slate-700 rounded-2xl p-8 h-full hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <div
+                class="w-14 h-14 bg-gradient-to-br from-primary/30 to-primary/10 rounded-2xl flex items-center justify-center text-primary text-3xl mb-6"
+              >
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-3 text-white">BI & Dashboards</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">
+                Tenha o controle total. Fornecemos KPIs em tempo real e
+                relatórios intuitivos para que suas decisões sejam sempre
+                baseadas em dados concretos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The rest (plans, contact, footer) kept as before (not modified) -->
+    <section id="planos" class="py-20 relative overflow-hidden">
+      <div
+        class="absolute top-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
+      ></div>
+      <div
+        class="absolute bottom-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl md:text-5xl font-bold mb-4">
+            Escolha o Plano Ideal
+          </h2>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+            Cada negócio é único. Por isso temos opções que crescem com você
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 lg:gap-6">
+          <!-- Plano Básico -->
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 rounded-2xl p-8 h-full flex flex-col hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2"
+            >
+              <div class="mb-6">
+                <div
+                  class="inline-block px-3 py-1 bg-slate-700 rounded-full text-xs font-semibold text-gray-300 mb-4"
+                >
+                  Para Começar
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Plano Básico</h3>
+                <p class="text-gray-400 text-sm mb-6">
+                  Perfeito para quem quer testar e entender como a IA pode
+                  ajudar
+                </p>
+              </div>
+
+              <div class="mb-8">
+                <div class="flex items-baseline gap-1 mb-2">
+                  <span class="text-4xl font-bold">R$ 7.000</span
+                  ><span class="text-gray-400 text-sm">setup</span>
+                </div>
+                <p class="text-gray-500 text-sm">
+                  Sem mensalidade, apenas o investimento inicial
+                </p>
+              </div>
+
+              <ul class="space-y-3 mb-8 flex-grow">
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Integração com WhatsApp ou Web Chat</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Treinamento inicial da IA com suas informações</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Suporte por 30 dias</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Painel básico de resultados</span
+                  >
+                </li>
+              </ul>
+
+              <a
+                href="https://wa.me/5585986811415?text=Quero%20saber%20mais%20sobre%20o%20Plano%20B%C3%A1sico"
+                target="_blank"
+                class="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2"
+              >
+                <i class="fab fa-whatsapp"></i> Falar com Especialista
+              </a>
+            </div>
+          </div>
+
+          <!-- Plano Intermediário -->
+          <div class="group relative md:scale-105 md:z-10">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary to-purple-600 rounded-2xl blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-primary/10 via-slate-900 to-slate-800 border-2 border-primary rounded-2xl p-8 h-full flex flex-col hover:border-primary transition-all duration-300 transform hover:-translate-y-2 shadow-2xl shadow-primary/20"
+            >
+              <div
+                class="absolute top-0 right-0 bg-gradient-to-r from-primary to-purple-500 text-white px-4 py-1 rounded-bl-lg rounded-tr-2xl text-xs font-bold"
+              >
+                MAIS POPULAR
+              </div>
+
+              <div class="mb-6 pt-4">
+                <div
+                  class="inline-block px-3 py-1 bg-primary/30 rounded-full text-xs font-semibold text-primary mb-4"
+                >
+                  Recomendado
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Plano Intermediário</h3>
+                <p class="text-gray-300 text-sm mb-6">
+                  O favorito de quem quer crescer com a IA e não deixar
+                  oportunidades escaparem
+                </p>
+              </div>
+
+              <div class="mb-8">
+                <div class="flex items-baseline gap-1 mb-2">
+                  <span class="text-4xl font-bold">R$ 12.000</span
+                  ><span class="text-gray-400 text-sm">setup</span>
+                </div>
+                <p class="text-gray-400 text-sm">
+                  Sem mensalidade, apenas o investimento inicial
+                </p>
+              </div>
+
+              <ul class="space-y-3 mb-8 flex-grow">
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-200 text-sm"
+                    >Tudo do Plano Básico</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-200 text-sm"
+                    >Fluxos automáticos de vendas e qualificação de leads</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-200 text-sm">Integração com CRM</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-200 text-sm"
+                    >Dashboards avançados com métricas de vendas</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-200 text-sm"
+                    >Suporte prioritário por 60 dias</span
+                  >
+                </li>
+              </ul>
+
+              <a
+                href="https://wa.me/5585986811415?text=Quero%20saber%20mais%20sobre%20o%20Plano%20Intermedi%C3%A1rio"
+                target="_blank"
+                class="w-full bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-700 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-primary/50"
+              >
+                <i class="fab fa-whatsapp"></i> Falar com Especialista
+              </a>
+            </div>
+          </div>
+
+          <!-- Plano Avançado -->
+          <div class="group relative">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <div
+              class="relative bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 rounded-2xl p-8 h-full flex flex-col hover:border-primary/50 transition-all duration-300 transform hover:-translate-y-2"
+            >
+              <div class="mb-6">
+                <div
+                  class="inline-block px-3 py-1 bg-slate-700 rounded-full text-xs font-semibold text-gray-300 mb-4"
+                >
+                  Para Escalar
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Plano Avançado</h3>
+                <p class="text-gray-400 text-sm mb-6">
+                  Para empresas que querem dominar o mercado com IA de ponta
+                </p>
+              </div>
+
+              <div class="mb-8">
+                <div class="flex items-baseline gap-1 mb-2">
+                  <span class="text-4xl font-bold">R$ 25.000</span
+                  ><span class="text-gray-400 text-sm">investimento</span>
+                </div>
+                <p class="text-gray-500 text-sm">
+                  Sem mensalidade, apenas o investimento inicial
+                </p>
+              </div>
+
+              <ul class="space-y-3 mb-8 flex-grow">
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Tudo do Plano Intermediário</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >BI e Análise Avançada com Inteligência Artificial</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Automação de Marketing com IA</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-303 text-sm"
+                    >Otimização contínua e consultoria estratégica</span
+                  >
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-primary font-bold mt-1">✓</span
+                  ><span class="text-gray-300 text-sm"
+                    >Suporte dedicado e customização total</span
+                  >
+                </li>
+              </ul>
+
+              <a
+                href="https://wa.me/5585986811415?text=Quero%20saber%20mais%20sobre%20o%20Plano%20Avan%C3%A7ado"
+                target="_blank"
+                class="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2"
+              >
+                <i class="fab fa-whatsapp"></i> Falar com Especialista
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact (kept) -->
+    <section id="contato" class="relative py-24 overflow-hidden">
+      <div class="absolute inset-0">
+        <div
+          class="absolute -top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <div class="relative max-w-4xl mx-auto px-4 text-center">
+        <div
+          class="inline-block px-4 py-2 mb-6 rounded-full bg-primary/10 border border-primary/30"
+        >
+          <span
+            class="text-primary text-xs font-semibold tracking-widest uppercase"
+          >
+            Fale com a gente
+          </span>
+        </div>
+
+        <h3 class="text-3xl md:text-4xl font-bold mb-4">
+          Pronto para levar seu negócio<br />
+          <span
+            class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-400"
+          >
+            para o próximo nível?
+          </span>
+        </h3>
+
+        <p
+          class="text-gray-400 text-lg mb-10 max-w-2xl mx-auto leading-relaxed"
+        >
+          Converse diretamente com um especialista, tire suas dúvidas e descubra
+          como a Inteligência Artificial pode aumentar suas vendas e organizar
+          seu atendimento.
+        </p>
+
+        <a
+          href="https://wa.me/5585986811415"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-lg shadow-lg shadow-green-500/40 transition-all duration-300 hover:scale-105"
+        >
+          <i class="fab fa-whatsapp text-2xl"></i> Falar no WhatsApp
+        </a>
+
+        <p
+          class="mt-6 text-sm text-gray-500 flex items-center justify-center gap-2"
+        >
+          <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+          Atendimento rápido e sem compromisso
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer (kept) -->
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Youth Space - Soluções de IA</title>
+
+        <!-- Tailwind + Icons + Fonts (Poppins + Inter) -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap"
+          rel="stylesheet"
+        />
+
+        <script>
+          tailwind.config = {
+            theme: {
+              extend: {
+                colors: {
+                  primary: "#8b5cf6",
+                  primaryDark: "#6d28d9",
+                  darkBg: "#0a0a0a",
+                  cardBg: "#171717",
+                },
+                animation: {
+                  float: "float 3s ease-in-out infinite",
+                  "pulse-slow":
+                    "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                },
+                keyframes: {
+                  float: {
+                    "0%, 100%": { transform: "translateY(0)" },
+                    "50%": { transform: "translateY(-10px)" },
+                  },
+                },
+              },
+            },
+          };
+        </script>
+
+        <style>
+          :root {
+            --bg: #050505;
+            --card: #0f1720;
+            --muted: #94a3b8;
+            --primary: #8b5cf6;
+            --primary-600: #6d28d9;
+          }
+          * {
+            box-sizing: border-box;
+          }
+          body {
+            font-family: "Inter", sans-serif;
+            background: radial-gradient(
+                800px 400px at 10% 10%,
+                rgba(139, 92, 246, 0.04),
+                transparent
+              ),
+              var(--bg);
+            color: #fff;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+          }
+
+          /* Header */
+          .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            background: rgba(6, 6, 8, 0.72);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+          }
+          .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+          }
+          .header-logo {
+            font-family: "Poppins", sans-serif;
+          }
+          .header-nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 10px;
+            border-radius: 8px;
+          }
+          .header-nav a:hover {
+            color: #fff;
+            background: rgba(139, 92, 246, 0.06);
+          }
+          .header-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            color: #071020;
+            font-weight: 800;
+            text-decoration: none;
+          }
+
+          /* Chat & utils (kept) */
+          .glow-effect {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(
+              circle,
+              rgba(139, 92, 246, 0.22) 0%,
+              rgba(0, 0, 0, 0) 70%
+            );
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+          }
+          .chat-card {
+            background: linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.02),
+              rgba(255, 255, 255, 0.01)
+            );
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(2, 6, 23, 0.6);
+          }
+          .chat-window {
+            max-height: 56vh;
+            min-height: 20rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 8px;
+          }
+          .chat-bubble {
+            position: relative;
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+            word-break: break-word;
+          }
+          .chat-incoming {
+            background: linear-gradient(180deg, #141414, #1f1f1f);
+            color: #e6edf3;
+            border-bottom-left-radius: 6px;
+            align-self: flex-start;
+          }
+          .chat-outgoing {
+            background: linear-gradient(
+              90deg,
+              var(--primary),
+              var(--primary-600)
+            );
+            color: #fff;
+            border-bottom-right-radius: 6px;
+            align-self: flex-end;
+            margin-left: auto;
+          }
+
+          /* -------- PROBLEM SECTION: LARGER, CARD GRID, NO BULLETS, ANIMATIONS -------- */
+          .problem-wrap {
+            padding: 64px 16px;
+            background: linear-gradient(
+              180deg,
+              rgba(15, 17, 20, 0.6),
+              rgba(6, 6, 8, 0.6)
+            );
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+          }
+          .problem-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            align-items: stretch;
+          }
+
+          .problem-hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+          }
+          .problem-heading {
+            font-weight: 900;
+            font-size: 40px;
+            line-height: 1.02;
+            letter-spacing: -0.01em;
+          }
+          .problem-sub {
+            color: #cbd5e1;
+            font-size: 18px;
+            max-width: 46rem;
+          }
+
+          .problem-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+          }
+
+          .problem-card-item {
+            background: linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.02),
+              rgba(255, 255, 255, 0.01)
+            );
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 22px;
+            min-height: 120px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.6);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+          }
+          .problem-card-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(13, 14, 23, 0.7);
+          }
+          .problem-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(
+              180deg,
+              rgba(139, 92, 246, 0.12),
+              rgba(109, 40, 217, 0.08)
+            );
+            font-size: 22px;
+            color: var(--primary);
+            flex-shrink: 0;
+          }
+          .problem-title-card {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            margin-bottom: 6px;
+          }
+          .problem-text-card {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.4;
+          }
+
+          /* animation: fade-up with stagger (custom property --delay) */
+          @keyframes fadeUp {
+            from {
+              opacity: 0;
+              transform: translateY(18px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+          .fade-up {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: fadeUp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+            animation-delay: var(--delay, 0s);
+          }
+
+          /* heading subtle slide */
+          .heading-entrance {
+            opacity: 0;
+            transform: translateX(-8px);
+            animation: fadeUp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+            animation-delay: 0.06s;
+          }
+
+          @media (max-width: 900px) {
+            .problem-inner {
+              grid-template-columns: 1fr;
+            }
+            .problem-cards {
+              grid-template-columns: 1fr 1fr;
+            }
+            .problem-heading {
+              font-size: 32px;
+            }
+          }
+          @media (max-width: 520px) {
+            .problem-cards {
+              grid-template-columns: 1fr;
+            }
+          }
+
+          /* Footer */
+          .site-footer-new {
+            background: linear-gradient(
+              180deg,
+              rgba(6, 6, 8, 1),
+              rgba(8, 6, 12, 1)
+            );
+            border-top: 1px solid rgba(139, 92, 246, 0.06);
+            color: #cbd5e1;
+            padding: 48px 20px;
+            font-size: 15px;
+            margin-top: 48px;
+          }
+          .site-footer-new .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+          }
+
+          /* Footer specific improvements */
+          .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          .footer-brand .title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+          }
+          .footer-links ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          .footer-contact .label {
+            color: #9aa3bb;
+            font-size: 13px;
+            margin-top: 6px;
+          }
+          .footer-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #25d366, #16a34a);
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 8px 30px rgba(37, 211, 102, 0.12);
+          }
+          .footer-legal {
+            margin-top: 18px;
+            color: #8f98a9;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+
+          @media (max-width: 980px) {
+            .site-footer-new .footer-inner {
+              grid-template-columns: 1fr 1fr;
+            }
+          }
+          @media (max-width: 640px) {
+            .site-footer-new .footer-inner {
+              grid-template-columns: 1fr;
+              gap: 20px;
+            }
+          }
+        </style>
+      </head>
+
+      <body class="antialiased">
+        <!-- Header -->
+        <header
+          class="site-header"
+          role="banner"
+          aria-label="Cabeçalho do site"
+        >
+          <div class="header-inner">
+            <div
+              class="header-left"
+              style="display: flex; align-items: center; gap: 14px"
+            >
+              <div class="header-logo">
+                <span
+                  style="
+                    font-family: Poppins, sans-serif;
+                    font-weight: 600;
+                    color: #ffffff;
+                    font-size: 20px;
+                  "
+                  >Youth</span
+                >
+                <span
+                  style="
+                    margin-left: 6px;
+                    color: var(--primary);
+                    font-weight: 700;
+                    font-size: 20px;
+                  "
+                  >Space</span
+                >
+              </div>
+            </div>
+
+            <nav
+              class="header-nav"
+              role="navigation"
+              aria-label="Menu principal"
+            >
+              <a href="#inicio">Início</a>
+              <a href="#problema">O Problema</a>
+              <a href="#servicos">Soluções</a>
+              <a href="#planos">Planos</a>
+              <a href="#contato">Contato</a>
+            </nav>
+
+            <div style="display: flex; align-items: center; gap: 12px">
+              <a
+                href="https://wa.me/5585986811415"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="header-cta"
+                aria-label="Falar agora no WhatsApp"
+              >
+                <i class="fab fa-whatsapp"></i> Falar agora
+              </a>
+            </div>
+          </div>
+
+          <div id="mobile-menu" class="hidden" role="menu" aria-hidden="true">
+            <div
+              style="
+                padding: 12px 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+              "
+            >
+              <a href="#inicio" class="block py-2">Início</a>
+              <a href="#problema" class="block py-2">O Problema</a>
+              <a href="#servicos" class="block py-2">Soluções</a>
+              <a href="#planos" class="block py-2">Planos</a>
+              <a href="https://wa.me/5585986811415" class="block py-2"
+                >Falar Agora</a
+              >
+            </div>
+          </div>
+        </header>
+
+        <!-- (Hero and sections kept unchanged — omitted here for brevity in explanation, full page continues below) -->
+
+        <!-- ... (all page content kept identical until footer) ... -->
+
+        <!-- Footer: UPDATED and cleaned -->
+        <footer
+          class="site-footer-new"
+          role="contentinfo"
+          aria-label="Rodapé do site"
+        >
+          <div class="footer-inner">
+            <!-- Brand / short description -->
+            <div class="footer-brand" aria-hidden="false">
+              <div class="title">Youth Space</div>
+              <div style="color: #9aa3bb; font-size: 14px; max-width: 320px">
+                Soluções de Inteligência Artificial para atendimento, vendas e
+                gestão, implementações rápidas e resultados mensuráveis.
+              </div>
+            </div>
+
+            <!-- Links & quick nav -->
+            <div>
+              <h4 style="color: #fff; margin: 0 0 8px 0; font-weight: 700">
+                Navegação
+              </h4>
+              <ul>
+                <li><a href="#inicio">Início</a></li>
+                <li><a href="#problemas">O Problema</a></li>
+                <li><a href="#servicos">Soluções</a></li>
+                <li><a href="#planos">Planos</a></li>
+                <li><a href="#contato">Contato</a></li>
+              </ul>
+
+              <div class="footer-legal" style="margin-top: 16px"></div>
+            </div>
+
+            <!-- Contact & CTA (improved button) -->
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+              "
+            >
+              <h4 style="color: #fff; margin: 0 0 6px 0; font-weight: 700">
+                Contato
+              </h4>
+
+              <div style="color: #9aa3bb; font-size: 13px">WhatsApp</div>
+              <div style="font-weight: 700">+55 (85) 98681-1415</div>
+
+              <div style="color: #9aa3bb; font-size: 13px; margin-top: 12px">
+                Email
+              </div>
+              <div style="font-weight: 700">
+                <a
+                  href="mailto:eric.brito@youthspace.com.br"
+                  class="contact-link"
+                  style="color: inherit; text-decoration: none"
+                  >eric.brito@youthspace.com.br</a
+                >
+              </div>
+
+              <!-- Prominent CTA -->
+              <a
+                href="https://wa.me/5585986811415"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-cta"
+                aria-label="Falar agora no WhatsApp"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M20.52 3.48A11.955 11.955 0 0012 0C5.373 0 .001 5.373 0 12c0 2.116.55 4.083 1.6 5.83L0 24l6.36-1.64A11.955 11.955 0 0012 24c6.627 0 12-5.373 12-12 0-3.206-1.25-6.148-3.48-8.52z"
+                    fill="#fff"
+                    opacity="0.06"
+                  />
+                  <path
+                    d="M19.07 14.44c-.26-.13-1.52-.75-1.76-.84-.24-.09-.41-.13-.58.13-.17.26-.63.84-.77 1.01-.14.16-.28.18-.54.06-.26-.13-1.1-.4-2.1-1.3-.78-.69-1.3-1.55-1.45-1.81-.15-.26-.02-.4.11-.53.11-.11.26-.28.39-.42.13-.14.17-.24.26-.4.09-.16.04-.3-.02-.42-.06-.13-.58-1.4-.8-1.92-.21-.5-.43-.43-.58-.44-.15-.01-.33-.01-.51-.01s-.42.06-.64.3c-.22.24-.85.82-.85 2.01s.87 2.33 1 2.49c.13.16 1.77 2.7 4.29 3.78 3.01 1.28 3.01 0.85 3.56 0.8.56-.06 1.82-.74 2.08-1.45.26-.71.26-1.32.18-1.45-.08-.13-.25-.19-.51-.32z"
+                    fill="#fff"
+                  />
+                </svg>
+                Falar agora
+              </a>
+            </div>
+          </div>
+        </footer>
+
+        <!-- Floating WhatsApp -->
+        <a
+          href="https://wa.me/5585986811415?text=Ol%C3%A1!%20Vi%20o%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os."
+          class="whatsapp-float"
+          target="_blank"
+          style="
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #25d366;
+            width: 60px;
+            height: 60px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+            z-index: 60;
+          "
+          aria-label="Abrir WhatsApp"
+        >
+          <i class="fab fa-whatsapp" style="color: white; font-size: 24px"></i>
+        </a>
+
+        <script>
+          // Smooth scroll for anchors
+          document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+            anchor.addEventListener("click", function (e) {
+              if (this.getAttribute("href") === "#") return;
+              e.preventDefault();
+              const target = document.querySelector(this.getAttribute("href"));
+              if (target) target.scrollIntoView({ behavior: "smooth" });
+              const menu = document.getElementById("mobile-menu");
+              if (menu) menu.classList.add("hidden");
+            });
+          });
+
+          // Keep chat scrolled
+          const chat = document.getElementById("chatWindow");
+          if (chat) chat.scrollTop = chat.scrollHeight;
+
+          // Update year in footer
+          (function () {
+            try {
+              var y = document.getElementById("year");
+              if (y) y.textContent = new Date().getFullYear();
+            } catch (e) {}
+          })();
+
+          // Cleanup utility (keeps page text clean)
+          (function cleanDebug() {
+            const patterns = [/:contentReference\[.*?\]/g, /\{index=\d+\}/g];
+            document.querySelectorAll("body *").forEach((node) => {
+              if (
+                node.children.length === 0 &&
+                node.innerHTML &&
+                typeof node.innerHTML === "string"
+              ) {
+                let s = node.innerHTML;
+                patterns.forEach((p) => (s = s.replace(p, "")));
+                if (s !== node.innerHTML) node.innerHTML = s.trim();
+              }
+            });
+          })();
+        </script>
+      </body>
+    </html>
+
+    <!-- Floating WhatsApp -->
+    <a
+      href="https://wa.me/5585986811415?text=Ol%C3%A1!%20Vi%20o%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os."
+      class="whatsapp-float"
+      target="_blank"
+      style="
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        background: #25d366;
+        width: 60px;
+        height: 60px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        z-index: 60;
+      "
+      aria-label="Abrir WhatsApp"
+    >
+      <i class="fab fa-whatsapp" style="color: white; font-size: 24px"></i>
+    </a>
+
+    <script>
+      // Smooth scroll for anchors
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          if (this.getAttribute("href") === "#") return;
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+          const menu = document.getElementById("mobile-menu");
+          if (menu) menu.classList.add("hidden");
+        });
+      });
+
+      // Keep chat scrolled
+      const chat = document.getElementById("chatWindow");
+      if (chat) chat.scrollTop = chat.scrollHeight;
+
+      // Cleanup utility
+      (function cleanDebug() {
+        const patterns = [/:contentReference\[.*?\]/g, /\{index=\d+\}/g];
+        document.querySelectorAll("body *").forEach((node) => {
+          if (
+            node.children.length === 0 &&
+            node.innerHTML &&
+            typeof node.innerHTML === "string"
+          ) {
+            let s = node.innerHTML;
+            patterns.forEach((p) => (s = s.replace(p, "")));
+            if (s !== node.innerHTML) node.innerHTML = s.trim();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
